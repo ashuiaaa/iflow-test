@@ -44,6 +44,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Configure Git user
+        run: |
+          git config --global user.email "action@github.com"
+          git config --global user.name "GitHub Action"
+
       - name: 'Run iFlow CLI Issue Triage'
         uses: vibe-ideas/iflow-cli-action@main
         id: 'iflow_cli_issue_triage'
