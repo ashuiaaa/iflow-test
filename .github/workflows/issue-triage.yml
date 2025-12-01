@@ -1,0 +1,16 @@
+name: Issue Triage
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Process Issue
+      uses: iflow-cli-action/iflow-cli-action@v1
+      with:
+        api_key: ${{ secrets.IFLOW_API_KEY }}
+        command: process-issue
