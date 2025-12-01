@@ -1,4 +1,4 @@
-name: '🏷️ iFLOW CLI Automated Issue Triage'
+name: '🏷️ iFLOW CLI Automated Issue Triage and Fix'
 
 on:
   issues:
@@ -24,8 +24,9 @@ defaults:
     shell: 'bash'
 
 permissions:
-  contents: 'read'
+  contents: 'write'
   issues: 'write'
+  pull-requests: 'write'
   statuses: 'write'
 
 jobs:
@@ -38,7 +39,7 @@ jobs:
         contains(github.event.comment.body, '@iflow-cli /triage') &&
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
       )
-    timeout-minutes: 5
+    timeout-minutes: 10
     runs-on: 'ubuntu-latest'
     steps:
       - name: Checkout repository
@@ -49,9 +50,9 @@ jobs:
           git config --global user.email "1215284331@qq.com"
           git config --global user.name "ashuiaaa"
 
-      - name: 'Run iFlow CLI Issue Triage'
+      - name: 'Run iFlow CLI Issue Fix'
         uses: vibe-ideas/iflow-cli-action@main
-        id: 'iflow_cli_issue_triage'
+        id: 'iflow_cli_issue_fix'
         env:
           GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
           ISSUE_TITLE: '${{ github.event.issue.title }}'
@@ -66,30 +67,32 @@ jobs:
           prompt: |
             ## Role
 
-            You are an issue triage assistant. Analyze the current GitHub issue
-            and apply the most appropriate existing labels. Use the available
-            tools to gather information; do not ask for information to be
+            You are an issue fix assistant. Analyze the current GitHub issue
+            and implement a fix if possible. Use the available tools to gather
+            information and make code changes; do not ask for information to be
             provided.
 
             ## Steps
 
-            1. Run: `gh label list` to get all available labels.
-            2. Review the issue title and body provided in the environment
+            1. Review the issue title and body provided in the environment
                variables: "${ISSUE_TITLE}" and "${ISSUE_BODY}".
-            3. Classify issues by their kind (bug, enhancement, documentation,
-               cleanup, etc) and their priority (p0, p1, p2, p3). Set the
-               labels according to the format `kind/*` and `priority/*` patterns.
-            4. Apply the selected labels to this issue using:
-               `gh issue edit "${ISSUE_NUMBER}" --add-label "label1,label2"`
-            5. If the "status/needs-triage" label is present, remove it using:
-               `gh issue edit "${ISSUE_NUMBER}" --remove-label "status/needs-triage"`
+            2. Search for relevant files in the repository that need to be modified
+               using: `find . -type f -name "*.cpp" -o -name "*.h" -o -name "*.hpp" -o -name "*.c" -o -name "*.cc" -o -name "*.cxx"`
+            3. Examine relevant files that might need changes based on the issue
+            4. Create a new branch named: "fix-issue-${ISSUE_NUMBER}"
+            5. Implement the fix in the relevant files
+            6. Commit the changes with a message describing the fix
+            7. Push the branch to the remote repository
+            8. Create a pull request from the branch to the main branch with a
+               description referencing the issue number and explaining the fix
 
             ## Guidelines
 
-            - Only use labels that already exist in the repository
-            - Do not add comments or modify the issue content
-            - Triage only the current issue
-            - Assign all applicable labels based on the issue content
+            - Only modify existing files in the repository that are relevant to the issue
+            - If the issue requires creating new files, do so appropriately
+            - When creating the pull request, reference the original issue in the description
+            - Follow the existing code style and patterns in the repository
+            - Make minimal, targeted changes that address the issue
             - Reference all shell variables as "${VAR}" (with quotes and braces)
 
       - name: 'Post Issue Triage Failure Comment'
