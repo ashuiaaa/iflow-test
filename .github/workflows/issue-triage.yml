@@ -46,8 +46,8 @@ jobs:
 
       - name: Configure Git user
         run: |
-          git config --global user.email "action@github.com"
-          git config --global user.name "GitHub Action"
+          git config --global user.email "1215284331@qq.com"
+          git config --global user.name "ashuiaaa"
 
       - name: 'Run iFlow CLI Issue Triage'
         uses: vibe-ideas/iflow-cli-action@main
