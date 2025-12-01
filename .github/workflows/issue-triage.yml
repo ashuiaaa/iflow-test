@@ -1,7 +1,7 @@
 name: Issue Triage
 on:
   issues:
-    types: [opened]
+    types: [opened, edited]
   issue_comment:
     types: [created]
 
